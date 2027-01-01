@@ -1,0 +1,8 @@
+{
+  "appId": "com.hiddenislamictales.deenstation2027",
+  "appName": "Deen Station 2027",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

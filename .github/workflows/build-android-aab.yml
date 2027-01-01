@@ -1,0 +1,67 @@
+name: Build Signed Play Store AAB (API 36)
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+jobs:
+  build-aab:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: actions/setup-java@v4
+        with: { distribution: 'temurin', java-version: '17' }
+      - name: Install & Sync Capacitor Android
+        run: |
+          npm install
+          npx cap add android || true
+          npx cap sync android
+      - name: Enforce Android 16 (API 36) & Inject AdMob App ID
+        env:
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID || 'ca-app-pub-3940256099942544~3347511713' }}
+        run: |
+          sed -i 's/compileSdkVersion = .*/compileSdkVersion = 36/g' android/variables.gradle || true
+          sed -i 's/targetSdkVersion = .*/targetSdkVersion = 36/g' android/variables.gradle || true
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q "com.google.android.gms.ads.APPLICATION_ID" "$MANIFEST"; then
+            python3 - "$MANIFEST" "$ADMOB_APP_ID" <<'PYXML'
+          import sys
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          path = Path(sys.argv[1])
+          app_id = sys.argv[2]
+          tree = ET.parse(path)
+          root = tree.getroot()
+          app = root.find("application")
+          if app is None:
+              raise SystemExit("AndroidManifest.xml has no <application> element")
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          meta = ET.SubElement(app, "meta-data")
+          meta.set("{http://schemas.android.com/apk/res/android}name", "com.google.android.gms.ads.APPLICATION_ID")
+          meta.set("{http://schemas.android.com/apk/res/android}value", app_id)
+          tree.write(path, encoding="utf-8", xml_declaration=True)
+          PYXML
+          fi
+      - name: Build Release AAB
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease
+      - name: Sign AAB (if GitHub Keystore Secrets exist)
+        if: ${{ env.KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > release.keystore
+          AAB=$(find android/app/build/outputs/bundle/release -name "*.aab" | head -n 1)
+          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256             -keystore release.keystore -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD"             "$AAB" "$KEY_ALIAS"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release-aab
+          path: android/app/build/outputs/bundle/release/*.aab

@@ -1,0 +1,17 @@
+{
+  "name": "02_ramadan_2027_deen_station",
+  "version": "2.0.0",
+  "description": "One-stop Ramadan 1448 AH daily ibadah schedule, prayer times, 30-Juz, tasbih & Zakat.",
+  "scripts": {
+    "sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/local-notifications": "^6.1.0",
+    "@capacitor-community/admob": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}
