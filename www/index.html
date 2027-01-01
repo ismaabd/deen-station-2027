@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Deen Station — Ramadan 2027 Companion</title>
+<style>
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #080f1e;
+  --surface: #111c33;
+  --surface-2: #192845;
+  --border: rgba(148, 163, 184, 0.18);
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, 0.15);
+  --good: #34d399;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --radius: 16px;
+}
+html, body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+.shell {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 126px;
+}
+.hdr {
+  padding: 16px 16px 14px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 100%);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.hdr-title { font-size: 1.12rem; font-weight: 800; letter-spacing: -0.02em; }
+.hdr-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+.pill {
+  font-size: 0.69rem; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(255,255,255,0.14);
+  white-space: nowrap;
+}
+.pill-good { background: rgba(52,211,153,0.16); color: #34d399; border-color: rgba(52,211,153,0.4); }
+.pill-warn { background: rgba(251,191,36,0.16); color: #fbbf24; border-color: rgba(251,191,36,0.4); }
+.pill-bad { background: rgba(248,113,113,0.16); color: #f87171; border-color: rgba(248,113,113,0.4); }
+
+.main { padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+}
+.card-hd {
+  font-size: 0.84rem; font-weight: 800; margin-bottom: 10px;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kpi {
+  background: rgba(0,0,0,0.28); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 11px;
+}
+.kpi-l { font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.kpi-v { font-size: 1.15rem; font-weight: 800; margin-top: 3px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+.field input, .field select {
+  width: 100%; background: rgba(0,0,0,0.34); color: var(--text);
+  border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 0.88rem; outline: none;
+}
+.field input:focus, .field select:focus { border-color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  border: 1px solid var(--border); background: rgba(0,0,0,0.28); color: var(--text);
+  border-radius: 999px; padding: 6px 11px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
+}
+.chip.active { background: var(--accent); color: #06131f; border-color: var(--accent); font-weight: 800; }
+.btn {
+  border: none; border-radius: 11px; padding: 10px 14px; font-size: 0.82rem; font-weight: 800;
+  cursor: pointer; background: var(--accent); color: #06131f;
+}
+.btn-ghost {
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+}
+.btn:active { transform: scale(0.98); }
+.panel { display: none; flex-direction: column; gap: 12px; }
+.panel.active { display: flex; }
+.note { font-size: 0.74rem; color: var(--muted); line-height: 1.48; }
+.pbar { width: 100%; height: 8px; background: rgba(0,0,0,0.36); border-radius: 999px; overflow: hidden; margin: 7px 0; }
+.pfill { height: 100%; background: linear-gradient(90deg, var(--good), var(--accent)); transition: width 0.25s ease; }
+.bnav {
+  position: fixed; bottom: 54px; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; background: rgba(8, 15, 30, 0.96);
+  backdrop-filter: blur(10px); border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(4, 1fr); z-index: 20;
+}
+.bnav button {
+  background: transparent; border: none; color: var(--muted); padding: 9px 4px;
+  font-size: 0.7rem; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.bnav button.active { color: var(--accent); }
+.adslot {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; height: 54px; background: #050912;
+  border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+  font-size: 0.71rem; color: #64748b; z-index: 25;
+}
+.adpill { border: 1px dashed rgba(148,163,184,0.32); padding: 6px 14px; border-radius: 7px; }
+.toast {
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-80px);
+  background: #10b981; color: #052e16; font-weight: 800; font-size: 0.8rem;
+  padding: 9px 16px; border-radius: 999px; transition: transform 0.2s ease; z-index: 60;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+:root {
+  --bg: #051612;
+  --surface: #0b241e;
+  --surface-2: #12362d;
+  --accent: #f5c451;
+  --accent-soft: rgba(245, 196, 81, 0.16);
+  --good: #34d399;
+}
+.bnav { background: rgba(5, 22, 18, 0.96); grid-template-columns: repeat(5, 1fr); }
+.hero-banner {
+  background: linear-gradient(135deg, #0f3a2f 0%, #082019 60%, #1c2e1c 100%);
+  border: 1px solid rgba(245, 196, 81, 0.35);
+  border-radius: 18px;
+  padding: 15px;
+}
+.slot-card {
+  display: flex; gap: 11px; align-items: flex-start;
+  background: rgba(0,0,0,0.28); border: 1px solid var(--border);
+  border-radius: 13px; padding: 11px 12px; cursor: pointer;
+}
+.slot-card.now { border-color: var(--accent); background: rgba(245, 196, 81, 0.1); }
+.slot-card.done { opacity: 0.68; border-color: rgba(52,211,153,0.4); }
+.slot-check {
+  width: 22px; height: 22px; border-radius: 7px; flex-shrink: 0; margin-top: 2px;
+  border: 2px solid var(--muted); display: flex; align-items: center; justify-content: center;
+  font-size: 0.78rem; font-weight: 900;
+}
+.slot-card.done .slot-check { background: var(--good); border-color: var(--good); color: #052e16; }
+.slot-time { font-size: 0.7rem; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+.slot-title { font-size: 0.88rem; font-weight: 800; margin-top: 2px; }
+.slot-desc { font-size: 0.75rem; color: #cbd5e1; margin-top: 3px; line-height: 1.4; }
+.arabic { font-size: 1.2rem; line-height: 1.75; direction: rtl; text-align: right; color: #fde68a; font-family: "Amiri", "Traditional Arabic", serif; margin: 6px 0; }
+.day-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.day-btn {
+  background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 9px;
+  padding: 7px 2px; font-size: 0.72rem; font-weight: 700; color: var(--muted); cursor: pointer;
+}
+.day-btn.fasted { background: rgba(52,211,153,0.22); border-color: #34d399; color: #a7f3d0; }
+.day-btn.makeup { background: rgba(245,196,81,0.22); border-color: #f5c451; color: #fde68a; }
+.day-btn.odd-night { box-shadow: inset 0 0 0 1px rgba(245,196,81,0.55); }
+.tasbih-orb {
+  width: 174px; height: 174px; border-radius: 50%; margin: 12px auto;
+  background: radial-gradient(circle at 35% 30%, #1d5748, #071c17);
+  border: 3px solid var(--accent); color: var(--text);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; user-select: none; box-shadow: 0 0 32px rgba(245, 196, 81, 0.22);
+}
+.tasbih-orb:active { transform: scale(0.95); }
+.tasbih-num { font-size: 2.6rem; font-weight: 900; color: var(--accent); line-height: 1; }
+.pt-row { display: flex; justify-content: space-between; padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 0.84rem; }
+.pt-row:last-child { border-bottom: none; }
+.pt-row.hl { background: rgba(245,196,81,0.12); border-radius: 9px; font-weight: 800; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="toast" id="toast">Saved</div>
+<div class="shell">
+  <header class="hdr">
+    <div>
+      <div class="hdr-title">Deen Station 2027</div>
+      <div class="hdr-sub">One-Stop Ramadan & Daily Ibadah Guide</div>
+    </div>
+    <span class="pill" id="rm-top-badge">1448 AH</span>
+  </header>
+
+  <main class="main">
+    <!-- TAB 1: DAILY DEEN STATION (WHAT TO DO AT SPECIFIC TIMES) -->
+    <section id="tab-today" class="panel active">
+      <div class="hero-banner">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <div style="font-size:0.72rem; color:#fde68a; font-weight:700; text-transform:uppercase;">Ramadan 1448 AH · Starts Mon, Feb 8, 2027*</div>
+            <div style="font-size:1.35rem; font-weight:900; margin-top:3px;" id="rm-hero-days">—</div>
+          </div>
+          <button type="button" class="btn" id="btn-notify" style="padding:8px 11px; font-size:0.74rem;">Enable Reminders</button>
+        </div>
+        <div style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.12); display:flex; justify-content:space-between; font-size:0.76rem;">
+          <span id="rm-now-focus" style="color:#a7f3d0; font-weight:700;">Active Focus: —</span>
+          <span id="rm-daily-score" style="color:#f5c451; font-weight:800;">0 / 7 Done</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <span>Timed Daily Worship Roadmap</span>
+          <button type="button" class="btn btn-ghost" id="btn-reset-day" style="padding:4px 9px; font-size:0.7rem;">Reset Day</button>
+        </div>
+        <div class="pbar"><div class="pfill" id="rm-day-bar" style="width:0%"></div></div>
+        <p class="note" style="margin-bottom:10px;">Tap each time slot as you complete it. Highlighted slot matches your current local hour.</p>
+        <div style="display:flex; flex-direction:column; gap:8px;" id="rm-schedule-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PRAYER TIMES + SUHOOR/IFTAR DUAS -->
+    <section id="tab-times" class="panel">
+      <div class="card">
+        <div class="card-hd"><span>City Prayer & Iftar Reference</span></div>
+        <div class="field" style="margin-bottom:10px;">
+          <label for="rm-city">Select City (Indicative Feb 2027 Times)</label>
+          <select id="rm-city">
+            <option value="kampala" selected>Kampala, Uganda (EAT)</option>
+            <option value="london">London, UK (GMT)</option>
+            <option value="makkah">Makkah, Saudi Arabia (AST)</option>
+            <option value="dubai">Dubai, UAE (GST)</option>
+            <option value="newyork">New York, USA (EST)</option>
+            <option value="jakarta">Jakarta, Indonesia (WIB)</option>
+          </select>
+        </div>
+        <div id="rm-pt-list"></div>
+        <p class="note" style="margin-top:8px;">Indicative Ramadan start-week times. Confirm exact local mosque timetable for your neighborhood.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span>Essential Ramadan Du'as</span></div>
+        <div style="margin-bottom:10px;">
+          <div class="slot-time">At Iftar (Breaking Fast)</div>
+          <div class="arabic">ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ</div>
+          <div class="note"><strong>Dhahaba adh-dhama'u wabtallatil-'uruqu wa thabatal-ajru in sha Allah.</strong> — "The thirst is gone, the veins are moistened, and the reward is confirmed, if Allah wills." (Abu Dawud)</div>
+        </div>
+        <div style="padding-top:10px; border-top:1px solid var(--border);">
+          <div class="slot-time">Laylat al-Qadr (Last 10 Odd Nights)</div>
+          <div class="arabic">اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي</div>
+          <div class="note"><strong>Allahumma innaka 'afuwwun tuhibbul-'afwa fa'fu 'anni.</strong> — "O Allah, You are Most Forgiving and love forgiveness, so forgive me." (Tirmidhi)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FASTING + 30-JUZ QURAN -->
+    <section id="tab-track" class="panel">
+      <div class="card">
+        <div class="card-hd"><span>30-Day Fasting Log</span><span class="pill" id="rm-fast-sum">0 / 30</span></div>
+        <div class="pbar"><div class="pfill" id="rm-fast-bar" style="width:0%"></div></div>
+        <p class="note" style="margin-bottom:8px;">Gold borders mark odd nights in the Last 10 Nights (21, 23, 25, 27, 29). Tap to cycle: Pending → Fasted → Makeup.</p>
+        <div class="day-grid" id="rm-fast-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span>30-Juz Quran Khatm</span><span class="pill" id="rm-juz-sum">0 / 30</span></div>
+        <div class="pbar"><div class="pfill" id="rm-juz-bar" style="width:0%"></div></div>
+        <div class="g2" style="margin:8px 0;">
+          <div class="kpi"><div class="kpi-l">Pages / Prayer</div><div class="kpi-v" id="rm-ppp">4.0</div></div>
+          <div class="kpi"><div class="kpi-l">Completion</div><div class="kpi-v" id="rm-juz-pct">0%</div></div>
+        </div>
+        <div class="day-grid" id="rm-juz-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TASBIH & ADHKAR -->
+    <section id="tab-tasbih" class="panel">
+      <div class="card" style="text-align:center;">
+        <div class="card-hd"><span>Tasbih & Dhikr Counter</span><span class="pill" id="ts-cycles">Cycles: 0</span></div>
+        <div class="chips" style="justify-content:center; margin-bottom:8px;">
+          <button type="button" class="chip active" data-dhikr="SubhanAllah">SubhanAllah</button>
+          <button type="button" class="chip" data-dhikr="Alhamdulillah">Alhamdulillah</button>
+          <button type="button" class="chip" data-dhikr="Allahu Akbar">Allahu Akbar</button>
+          <button type="button" class="chip" data-dhikr="Astaghfirullah">Astaghfirullah</button>
+          <button type="button" class="chip" data-dhikr="La ilaha illallah">La ilaha illallah</button>
+        </div>
+        <div id="ts-label" style="font-size:1rem; font-weight:800; margin-top:4px;">SubhanAllah</div>
+        <button type="button" class="tasbih-orb" id="ts-orb">
+          <span class="tasbih-num" id="ts-count">0</span>
+          <span class="note" id="ts-tlabel">Target: 33</span>
+        </button>
+        <div class="chips" style="justify-content:center; margin-bottom:10px;">
+          <button type="button" class="chip active" data-tgt="33">33</button>
+          <button type="button" class="chip" data-tgt="99">99</button>
+          <button type="button" class="chip" data-tgt="100">100</button>
+          <button type="button" class="chip" data-tgt="1000">1000</button>
+        </div>
+        <button type="button" class="btn btn-ghost" id="ts-reset">Reset Counter</button>
+      </div>
+    </section>
+
+    <!-- TAB 5: ZAKAT & FITR CALCULATOR -->
+    <section id="tab-zakat" class="panel">
+      <div class="card">
+        <div class="card-hd"><span>Zakat (2.5%) & Zakat al-Fitr</span></div>
+        <div class="g2" style="margin-bottom:10px;">
+          <div class="field"><label for="zk-cash">Cash & Bank Savings</label><input id="zk-cash" type="number" min="0" value="5000000"></div>
+          <div class="field"><label for="zk-gold">Gold / Business Stock</label><input id="zk-gold" type="number" min="0" value="0"></div>
+          <div class="field"><label for="zk-debt">Short-Term Debts Due</label><input id="zk-debt" type="number" min="0" value="0"></div>
+          <div class="field"><label for="zk-ppl">Household Members (Fitr)</label><input id="zk-ppl" type="number" min="1" value="4"></div>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label for="zk-fitr-rate">Local Zakat al-Fitr per Person (e.g. UGX 10,000 or $10)</label>
+          <input id="zk-fitr-rate" type="number" min="0" value="10000">
+        </div>
+        <div class="g2">
+          <div class="kpi"><div class="kpi-l">Zakat Due (2.5%)</div><div class="kpi-v" id="zk-due">125,000</div></div>
+          <div class="kpi"><div class="kpi-l">Total Zakat al-Fitr</div><div class="kpi-v" id="zk-fitr">40,000</div></div>
+        </div>
+        <p class="note" style="margin-top:8px;">Zakat is due if your net zakatable wealth has been held for one lunar year above your local Nisab threshold (85g gold or 595g silver equivalent).</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bnav">
+    <button type="button" class="active" data-tab="tab-today">Deen Day</button>
+    <button type="button" data-tab="tab-times">Times/Dua</button>
+    <button type="button" data-tab="tab-track">Fast/Juz</button>
+    <button type="button" data-tab="tab-tasbih">Tasbih</button>
+    <button type="button" data-tab="tab-zakat">Zakat</button>
+  </nav>
+  <div class="adslot"><span class="adpill">AdMob Non-Intrusive Banner (320×50)</span></div>
+</div>
+
+<script src="admob-bridge.js" onerror="void 0"></script>
+<script>
+(function() {
+  function loadS(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch(e) { return fb; } }
+  function saveS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  document.querySelectorAll('.bnav button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.bnav button').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      b.classList.add('active');
+      document.getElementById(b.dataset.tab).classList.add('active');
+    });
+  });
+
+  const diffDays = Math.ceil((new Date('2027-02-08T00:00:00') - new Date()) / 86400000);
+  document.getElementById('rm-hero-days').textContent = diffDays > 0 ? `${diffDays} Days to Ramadan` : 'Ramadan Mubarak 1448 AH';
+  document.getElementById('rm-top-badge').textContent = diffDays > 0 ? `${diffDays}d Left` : '1448 AH';
+
+  const SLOTS = [
+    { id: 'suhoor', start: 3, end: 5, time: '04:00 – 05:25 · Pre-Dawn', title: 'Suhoor, Tahajjud & Istighfar', desc: 'Pray 2–8 rak\'ahs Qiyam, eat a blessed Suhoor, drink water, and make sincere du\'a before Fajr.' },
+    { id: 'fajr', start: 5, end: 8, time: '05:30 – 07:30 · Fajr', title: 'Fajr Prayer, Morning Adhkar & 4 Pages Quran', desc: 'Pray 2 Sunnah + 2 Fard, recite Ayat al-Kursi & Morning Adhkar, and read 4 pages of the Quran.' },
+    { id: 'duha', start: 8, end: 12, time: '08:30 – 11:30 · Mid-Morning', title: 'Salat al-Duha & Guarded Tongue', desc: 'Pray 2–4 rak\'ahs Duha (charity for every joint) and protect your fast from gossip or anger.' },
+    { id: 'dhuhr', start: 12, end: 15, time: '12:45 – 15:30 · Dhuhr', title: 'Dhuhr, 4 Pages Quran & Brief Qailulah', desc: 'Pray Dhuhr with its Sunnahs, complete 4 Quran pages, and take a short Sunnah midday rest if possible.' },
+    { id: 'asr', start: 15, end: 18, time: '15:45 – 18:45 · Asr', title: 'Asr, Evening Adhkar & Golden Du\'a Hour', desc: 'Complete Evening Adhkar and spend the final 15 minutes before Maghrib in focused du\'a.' },
+    { id: 'maghrib', start: 18, end: 20, time: '18:55 – 20:00 · Iftar & Maghrib', title: 'Break Fast with Dates/Water & Maghrib', desc: 'Recite the Iftar du\'a, pray Maghrib promptly, and read 4 pages of Quran.' },
+    { id: 'isha', start: 20, end: 24, time: '20:05 – 23:00 · Isha & Taraweeh', title: 'Isha, Taraweeh, Witr & Daily Sadaqah', desc: 'Pray Isha + Taraweeh + Witr, give even a small daily charity, and set your intention for tomorrow.' }
+  ];
+  let dayChecks = loadS('deen_day_checks', {});
+  const curHour = new Date().getHours();
+
+  function renderSchedule() {
+    let activeTitle = 'Tahajjud & Pre-Dawn Prep';
+    let doneCount = 0;
+    const list = document.getElementById('rm-schedule-list');
+    list.innerHTML = SLOTS.map(s => {
+      const isNow = curHour >= s.start && curHour < s.end;
+      if (isNow) activeTitle = s.title;
+      const isDone = !!dayChecks[s.id];
+      if (isDone) doneCount++;
+      return `<div class="slot-card ${isNow ? 'now' : ''} ${isDone ? 'done' : ''}" data-slot="${s.id}">
+        <div class="slot-check">${isDone ? '✓' : ''}</div>
+        <div>
+          <div class="slot-time">${s.time} ${isNow ? ' · NOW' : ''}</div>
+          <div class="slot-title">${s.title}</div>
+          <div class="slot-desc">${s.desc}</div>
+        </div>
+      </div>`;
+    }).join('');
+    document.getElementById('rm-now-focus').textContent = 'Now: ' + activeTitle;
+    document.getElementById('rm-daily-score').textContent = `${doneCount} / ${SLOTS.length} Done`;
+    document.getElementById('rm-day-bar').style.width = Math.round((doneCount / SLOTS.length) * 100) + '%';
+    list.querySelectorAll('[data-slot]').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.dataset.slot;
+        dayChecks[id] = !dayChecks[id];
+        saveS('deen_day_checks', dayChecks);
+        renderSchedule();
+      });
+    });
+  }
+  renderSchedule();
+  document.getElementById('btn-reset-day').addEventListener('click', () => {
+    dayChecks = {}; saveS('deen_day_checks', dayChecks); renderSchedule(); toast('Daily checklist reset');
+  });
+  document.getElementById('btn-notify').addEventListener('click', () => {
+    if ('Notification' in window && Notification.permission !== 'granted') {
+      Notification.requestPermission().then(p => toast(p === 'granted' ? 'Reminders enabled' : 'Enable notifications in device settings'));
+    } else {
+      toast('Timed worship reminders armed for Android build');
+    }
+  });
+
+  const CITIES = {
+    kampala: [['Suhoor Ends / Fajr', '05:44 AM'], ['Sunrise', '06:55 AM'], ['Dhuhr', '01:02 PM'], ['Asr', '04:19 PM'], ['Iftar / Maghrib', '07:08 PM'], ['Isha / Taraweeh', '08:16 PM']],
+    london: [['Suhoor Ends / Fajr', '05:46 AM'], ['Sunrise', '07:25 AM'], ['Dhuhr', '12:14 PM'], ['Asr', '03:15 PM'], ['Iftar / Maghrib', '05:05 PM'], ['Isha / Taraweeh', '06:37 PM']],
+    makkah: [['Suhoor Ends / Fajr', '05:38 AM'], ['Sunrise', '06:54 AM'], ['Dhuhr', '12:36 PM'], ['Asr', '03:52 PM'], ['Iftar / Maghrib', '06:16 PM'], ['Isha / Taraweeh', '07:46 PM']],
+    dubai: [['Suhoor Ends / Fajr', '05:39 AM'], ['Sunrise', '06:57 AM'], ['Dhuhr', '12:35 PM'], ['Asr', '03:48 PM'], ['Iftar / Maghrib', '06:12 PM'], ['Isha / Taraweeh', '07:27 PM']],
+    newyork: [['Suhoor Ends / Fajr', '05:42 AM'], ['Sunrise', '06:58 AM'], ['Dhuhr', '12:10 PM'], ['Asr', '03:02 PM'], ['Iftar / Maghrib', '05:22 PM'], ['Isha / Taraweeh', '06:39 PM']],
+    jakarta: [['Suhoor Ends / Fajr', '04:39 AM'], ['Sunrise', '05:56 AM'], ['Dhuhr', '12:07 PM'], ['Asr', '03:20 PM'], ['Iftar / Maghrib', '06:16 PM'], ['Isha / Taraweeh', '07:28 PM']]
+  };
+  function renderCity() {
+    const rows = CITIES[document.getElementById('rm-city').value] || CITIES.kampala;
+    document.getElementById('rm-pt-list').innerHTML = rows.map(([k, v], i) =>
+      `<div class="pt-row ${i === 0 || i === 4 ? 'hl' : ''}"><span>${k}</span><span>${v}</span></div>`
+    ).join('');
+  }
+  document.getElementById('rm-city').addEventListener('change', renderCity);
+  renderCity();
+
+  const fastState = loadS('deen_fast_30', Array(30).fill(0));
+  function renderFast() {
+    const g = document.getElementById('rm-fast-grid');
+    g.innerHTML = fastState.map((v, i) => {
+      const d = i + 1;
+      const odd = d >= 21 && d % 2 === 1 ? 'odd-night' : '';
+      const cls = v === 1 ? 'fasted' : (v === 2 ? 'makeup' : '');
+      const m = v === 1 ? '✓' : (v === 2 ? '↺' : d);
+      return `<button type="button" class="day-btn ${cls} ${odd}" data-fd="${i}">D${d}<br>${m}</button>`;
+    }).join('');
+    const cnt = fastState.filter(x => x === 1).length;
+    document.getElementById('rm-fast-sum').textContent = `${cnt} / 30`;
+    document.getElementById('rm-fast-bar').style.width = Math.round((cnt / 30) * 100) + '%';
+    g.querySelectorAll('[data-fd]').forEach(b => b.addEventListener('click', () => {
+      const idx = parseInt(b.dataset.fd, 10);
+      fastState[idx] = (fastState[idx] + 1) % 3;
+      saveS('deen_fast_30', fastState); renderFast();
+    }));
+  }
+  renderFast();
+
+  const juzState = loadS('deen_juz_30', Array(30).fill(false));
+  function renderJuz() {
+    const g = document.getElementById('rm-juz-grid');
+    g.innerHTML = juzState.map((d, i) => `<button type="button" class="day-btn ${d ? 'fasted' : ''}" data-jz="${i}">J${i+1}<br>${d ? '✓' : '○'}</button>`).join('');
+    const cnt = juzState.filter(Boolean).length;
+    const pct = Math.round((cnt / 30) * 100);
+    const pagesLeft = Math.max(0, (30 - cnt) * (604 / 30));
+    document.getElementById('rm-juz-sum').textContent = `${cnt} / 30`;
+    document.getElementById('rm-juz-bar').style.width = pct + '%';
+    document.getElementById('rm-juz-pct').textContent = pct + '%';
+    document.getElementById('rm-ppp').textContent = (pagesLeft / 150).toFixed(1);
+    g.querySelectorAll('[data-jz]').forEach(b => b.addEventListener('click', () => {
+      const idx = parseInt(b.dataset.jz, 10);
+      juzState[idx] = !juzState[idx];
+      saveS('deen_juz_30', juzState); renderJuz();
+    }));
+  }
+  renderJuz();
+
+  const ts = loadS('deen_tasbih', { count: 0, target: 33, cycles: 0, phrase: 'SubhanAllah' });
+  function renderTs() {
+    document.getElementById('ts-count').textContent = ts.count;
+    document.getElementById('ts-cycles').textContent = 'Cycles: ' + ts.cycles;
+    document.getElementById('ts-label').textContent = ts.phrase;
+    document.getElementById('ts-tlabel').textContent = 'Target: ' + ts.target;
+  }
+  renderTs();
+  document.getElementById('ts-orb').addEventListener('click', () => {
+    ts.count += 1; if (ts.count >= ts.target) { ts.cycles += 1; ts.count = 0; }
+    saveS('deen_tasbih', ts); renderTs();
+  });
+  document.getElementById('ts-reset').addEventListener('click', () => { ts.count = 0; ts.cycles = 0; saveS('deen_tasbih', ts); renderTs(); });
+  document.querySelectorAll('[data-dhikr]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-dhikr]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); ts.phrase = b.dataset.dhikr; ts.count = 0; saveS('deen_tasbih', ts); renderTs();
+  }));
+  document.querySelectorAll('[data-tgt]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-tgt]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); ts.target = parseInt(b.dataset.tgt, 10) || 33; saveS('deen_tasbih', ts); renderTs();
+  }));
+
+  function calcZakat() {
+    const cash = Math.max(0, parseFloat(document.getElementById('zk-cash').value) || 0);
+    const gold = Math.max(0, parseFloat(document.getElementById('zk-gold').value) || 0);
+    const debt = Math.max(0, parseFloat(document.getElementById('zk-debt').value) || 0);
+    const ppl = Math.max(1, parseInt(document.getElementById('zk-ppl').value, 10) || 1);
+    const rate = Math.max(0, parseFloat(document.getElementById('zk-fitr-rate').value) || 0);
+    const net = Math.max(0, cash + gold - debt);
+    document.getElementById('zk-due').textContent = Math.round(net * 0.025).toLocaleString();
+    document.getElementById('zk-fitr').textContent = Math.round(ppl * rate).toLocaleString();
+  }
+  ['zk-cash','zk-gold','zk-debt','zk-ppl','zk-fitr-rate'].forEach(id => document.getElementById(id).addEventListener('input', calcZakat));
+  calcZakat();
+})();
+</script>
+</body>
+</html>
